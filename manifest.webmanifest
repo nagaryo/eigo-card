@@ -1,0 +1,17 @@
+{
+  "name": "中1英語 学習カード",
+  "short_name": "英語カード",
+  "description": "新中学問題集 英語 中1 演習編の進み具合と理解度を記録するカード",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1f3a8a",
+  "theme_color": "#1f3a8a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

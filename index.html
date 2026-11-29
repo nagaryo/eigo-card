@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f3a8a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="英語カード">
+<title>中1英語 学習カード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく励ます、でも記録はきっちり。親子で見る学習帳。
+   IDEA: ラジオ体操のスタンプカード × 方眼ノート。1日分=1マス、終わるとはんこが押される。
+   PICTURE: 上部いっぱいのスタンプカード。理解度ごとに色の違うはんこ。
+   COLOUR and TYPE: 紺(英語ノートの表紙)を地、方眼の白、朱色のはんこ。Zen Maru Gothic。
+   LAYOUT: カード → 今日の5ページ → 復習リスト → 全記録 → 設定。600px未満で1列。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7fb,#0f1626);--paper:light-dark(#ffffff,#16203a);--ink:light-dark(#18213a,#e9edf7);
+--sub:light-dark(#5b6585,#a5afc9);--line:light-dark(#dfe4f0,#26314f);--navy:#1f3a8a;--navy2:light-dark(#1f3a8a,#3d5bc4);
+--shu:#d9412b;--s4:#d9412b;--s3:#e88a1a;--s2:#3c8dd6;--s1:#7a7f93}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDPGothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 4px;text-wrap:balance;font-weight:900}
+h2{font-size:22px;margin:0 0 12px;font-weight:900}
+.hero{background:var(--navy);color:#fff;padding-top:max(clamp(20px,4vw,48px),calc(env(safe-area-inset-top) + 12px))}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
+.hero .sub{color:#c9d4f5;margin:0 0 18px}
+.card{background:#fff;color:#18213a;border-radius:18px;padding:16px;box-shadow:0 10px 0 #142a6b,0 18px 30px rgba(0,0,0,.25);
+background-image:linear-gradient(#e8edf8 1px,transparent 1px),linear-gradient(90deg,#e8edf8 1px,transparent 1px);background-size:20px 20px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:12px;align-items:baseline}
+.big{font-size:clamp(30px,6vw,44px);font-weight:900;line-height:1}
+.stats small{color:#5b6585;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.cell{aspect-ratio:1;border:2px dashed #c3cbe0;border-radius:10px;background:#fff;display:grid;place-items:center;position:relative;
+font-size:11px;color:#8a93ad;cursor:pointer;padding:0;font-family:inherit}
+.cell.today{border:2.5px solid var(--navy);color:var(--navy);font-weight:700}
+.cell .st{width:82%;aspect-ratio:1;border-radius:50%;border:3px solid currentColor;display:grid;place-items:center;font-size:18px;font-weight:900;
+transform:rotate(-12deg);background:color-mix(in srgb,currentColor 12%,#fff);animation:pop .35s ease-out}
+.cell .pg{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:10px;color:#6a7393}
+@keyframes pop{from{transform:scale(1.6) rotate(-30deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.cell .st{animation:none}}
+.r4{color:var(--s4)}.r3{color:var(--s3)}.r2{color:var(--s2)}.r1{color:var(--s1)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:13px;color:#5b6585}
+.legend b{font-size:16px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
+.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}
+@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}
+.muted{color:var(--sub);font-size:14px}
+.rates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.rate{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;cursor:pointer;padding:6px 2px}
+.rate b{display:block;font-size:24px;line-height:1.1}
+.rate span{font-size:12px}
+.rate[aria-pressed=true]{border-color:currentColor;background:color-mix(in srgb,currentColor 12%,var(--paper))}
+label{display:block;font-size:14px;color:var(--sub);margin:8px 0 4px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 120px}
+.btn{min-height:44px;border-radius:12px;border:0;background:var(--navy2);color:#fff;font:inherit;font-weight:700;padding:8px 16px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--navy2);border:1.5px solid var(--navy2)}
+.btn.shu{background:var(--shu)}
+.nav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.nav .btn{flex:none;padding:8px 12px}
+.rev{list-style:none;margin:0;padding:0}
+.rev li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rev li>div{flex:1}
+.rev .mk{font-size:22px;font-weight:900;width:30px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:700}
+td.n{text-align:right;white-space:nowrap}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--navy2)}
+.days{display:flex;flex-wrap:wrap;gap:6px}.days label{display:flex;align-items:center;gap:4px;margin:0;color:var(--ink);font-size:15px}
+.days input{width:22px;min-height:22px}
+.units .u{display:grid;grid-template-columns:minmax(0,1fr) 70px 70px 44px;gap:6px;margin-bottom:6px}
+.x{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--sub);cursor:pointer;font:inherit}
+.watch{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.watch .time{font-size:clamp(36px,8vw,48px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.watch .time.run{color:var(--navy2)}.watch .time.over{color:var(--shu)}
+.goal{font-size:14px;color:var(--sub);margin-top:4px}.goal.ok{color:#1f8a4c;font-weight:700}.goal.ng{color:var(--shu);font-weight:700}
+.wbtns{display:flex;gap:8px}.wbtns .btn{min-width:100px}
+.cell .tm{position:absolute;top:1px;right:3px;font-size:10px;font-weight:700;color:#1f8a4c}.cell .tm.ng{color:var(--shu)}
+.status{font-size:13px;color:var(--sub)}
+.dlg{position:fixed;inset:0;background:rgba(10,15,30,.5);display:none;place-items:center;padding:16px;z-index:9}
+.dlg.on{display:grid}.dlg .panel{max-width:420px;width:100%;margin:0}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--sub)}.stack td:empty{display:none}
+.units .u{grid-template-columns:minmax(0,1fr) 60px 60px 44px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band hero"><div class="wrap">
+  <h1>中1英語 学習カード</h1>
+  <p class="sub">新中学問題集 英語 中1 演習編 ・ 1日5ページ ・ 30分が目標</p>
+  <div class="card">
+    <div class="stats" id="stats"></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend"><span><b class="r4">◎</b> 完ぺき</span><span><b class="r3">○</b> だいたいOK</span><span><b class="r2">△</b> あやしい</span><span><b class="r1">×</b> わからない</span><span><b style="color:#1f8a4c;font-size:13px">30</b> 30分以内</span><span>マスを押すとその回の記録へ</span></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="cols">
+    <div class="panel" id="today">
+      <div class="nav"><button class="btn ghost" id="prev" aria-label="前の回">‹</button><h2 id="tTitle" style="margin:0;text-align:center"></h2><button class="btn ghost" id="next" aria-label="次の回">›</button></div>
+      <p class="muted" id="tMeta" style="text-align:center;margin:0"></p>
+      <label>ストップウォッチ（始めるときと終わったときに押そう）</label>
+      <div class="watch">
+        <div><div class="time" id="wTime">00:00</div><div class="goal" id="wGoal">目標 30分</div></div>
+        <div class="wbtns"><button class="btn" id="wGo">スタート</button><button class="btn ghost" id="wReset">リセット</button></div>
+      </div>
+      <label>どれくらいわかった？</label>
+      <div class="rates" id="rates"></div>
+      <label for="fMiss">まちがえた問題・わからなかったこと</label>
+      <textarea id="fMiss" placeholder="例：p.12 ③(2)　be動詞と一般動詞の使い分け"></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn shu" id="done">おわった！はんこを押す</button>
+        <button class="btn ghost" id="undo" style="flex:0 1 auto">取り消す</button>
+      </div>
+      <p class="status" id="saveSt"></p>
+    </div>
+    <div class="panel">
+      <h2>復習リスト</h2>
+      <p class="muted">△・× の回と、まちがえた問題がある回が並びます。解き直したら「復習した」を押そう。</p>
+      <ul class="rev" id="rev"></ul>
+    </div>
+  </div>
+
+  <div class="panel">
+    <details><summary>全部の記録を見る</summary>
+      <div id="allTbl"></div>
+    </details>
+  </div>
+
+  <p class="status" id="conn"></p>
+</div></section>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="panel"><p id="dlgMsg"></p><div class="row"><button class="btn ghost" id="dlgNo">やめる</button><button class="btn shu" id="dlgYes">OK</button></div></div></div>
+
+<script>
+{
+const R={4:['◎','完ぺき'],3:['○','だいたいOK'],2:['△','あやしい'],1:['×','わからない']};
+const WD=['日','月','火','水','木','金','土'];
+const START='2026-11-25',DONE_BEFORE=21,FROM=1,TO=120,PER=5,GOAL=30*60;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const todayIso=iso(new Date());
+let S={recs:{}};let cur=0,docRef=null,saveT=null,tick=null;
+
+function chunks(){const out=[];const d=new Date(START+'T00:00:00');
+  for(let p=FROM;p<=TO;p+=PER){out.push({key:'p'+p,a:p,b:Math.min(p+PER-1,TO),date:iso(d)});d.setDate(d.getDate()+1)}return out}
+const fmtD=s=>{const d=new Date(s+'T00:00:00');return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+const secOf=r=>(r.sec||0)+(r.runAt?Math.max(0,Math.floor((Date.now()-r.runAt)/1000)):0);
+const mmss=t=>{const m=Math.floor(t/60),s=t%60;return m>=60?`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`};
+const mins=t=>t?Math.max(1,Math.round(t/60))+'分':'';
+
+function render(){
+  const C=chunks();cur=Math.max(0,Math.min(cur,C.length-1));
+  const done=C.filter(c=>S.recs[c.key]?.done);
+  const planned=C.filter(c=>c.date<=todayIso).length;const diff=done.length-planned;
+  const pagesDone=done.reduce((s,c)=>s+c.b-c.a+1,0),pagesAll=TO-FROM+1;
+  const timed=done.filter(c=>S.recs[c.key].sec);const in30=timed.filter(c=>S.recs[c.key].sec<=GOAL).length;
+  const avg=timed.length?Math.round(timed.reduce((s,c)=>s+S.recs[c.key].sec,0)/timed.length):0;
+  $('stats').innerHTML=`<div><div class="big">${Math.round(pagesDone/pagesAll*100)}%</div><small>${pagesDone} / ${pagesAll}ページ</small></div>
+  <div><div class="big" style="color:${diff<0?'#d9412b':'#1f3a8a'}">${diff===0?'予定通り':diff>0?diff+'回先':(-diff)+'回遅れ'}</div><small>今日までの予定 ${planned}回中 ${done.length}回</small></div>
+  ${timed.length?`<div><div class="big">${in30}/${timed.length}</div><small>30分以内でできた回（平均 ${mins(avg)}）</small></div>`:''}`;
+  $('grid').innerHTML=C.map((c,i)=>{const r=S.recs[c.key];const st=r?.done&&r.rate?`<span class="st r${r.rate}">${R[r.rate][0]}</span>`:r?.done?`<span class="st r3">済</span>`:`<span>${fmtD(c.date).replace(/\(.\)/,'')}</span>`;
+    const tm=r?.done&&r.sec?`<span class="tm${r.sec>GOAL?' ng':''}">${r.sec<=GOAL?'30':mins(r.sec)}</span>`:'';
+    return `<button class="cell${c.date===todayIso&&!r?.done?' today':''}" data-i="${i}" aria-label="${c.a}〜${c.b}ページ ${fmtD(c.date)}">${st}${tm}<span class="pg">p${c.a}</span></button>`}).join('');
+  renderToday(C);renderRev(C);renderAll(C);
+}
+function renderWatch(){
+  const c=chunks()[cur];const r=S.recs[c.key]||{};const t=secOf(r);
+  const el=$('wTime');el.textContent=mmss(t);el.className='time'+(r.runAt?' run':'')+(t>GOAL?' over':'');
+  const g=$('wGoal');
+  if(!t){g.textContent='目標 30分';g.className='goal'}
+  else if(t<=GOAL){g.textContent=r.runAt?`のこり ${mmss(GOAL-t)}`:'30分以内でできた！';g.className='goal'+(r.runAt?'':' ok')}
+  else{g.textContent=`30分を ${mins(t-GOAL)} こえた`;g.className='goal ng'}
+  $('wGo').textContent=r.runAt?'ストップ':t?'つづきから':'スタート';
+  $('wReset').style.display=t&&!r.runAt?'':'none';
+}
+function renderToday(C){
+  const c=C[cur];if(!c)return;const r=S.recs[c.key]||{};
+  $('tTitle').textContent=`p.${c.a}〜${c.b}`;
+  $('tMeta').textContent=`第${cur+1}回 ・ 予定 ${fmtD(c.date)}${r.startOn?' ・ 実施 '+fmtD(r.startOn):''}${r.done?' ・ ✔ 完了':''}`;
+  $('rates').innerHTML=[4,3,2,1].map(k=>`<button class="rate r${k}" data-r="${k}" aria-pressed="${r.rate==k}"><b>${R[k][0]}</b><span>${R[k][1]}</span></button>`).join('');
+  $('fMiss').value=r.miss??'';
+  $('done').textContent=r.done?'記録を更新する':'おわった！はんこを押す';
+  $('undo').style.display=r.done?'':'none';
+  renderWatch();
+  clearInterval(tick);if(r.runAt)tick=setInterval(renderWatch,1000);
+}
+function renderRev(C){
+  const L=C.filter(c=>{const r=S.recs[c.key];return r?.done&&!r.reviewed&&(r.rate<=2||(r.miss||'').trim())});
+  $('rev').innerHTML=L.length?L.map(c=>{const r=S.recs[c.key];return `<li><span class="mk r${r.rate||3}">${r.rate?R[r.rate][0]:'・'}</span><div><b>p.${c.a}〜${c.b}</b><div class="muted">${esc(r.miss)||'もう一度ためしてみよう'}</div></div><button class="btn ghost" data-rv="${c.key}" style="flex:none">復習した</button></li>`}).join(''):'<li class="muted">今は復習が必要な回はありません。</li>';
+}
+function renderAll(C){
+  $('allTbl').innerHTML=`<table class="stack"><thead><tr><th>回</th><th>ページ</th><th>予定日</th><th>実施日</th><th>時間</th><th>理解度</th><th>まちがえた問題</th></tr></thead><tbody>${C.map((c,i)=>{const r=S.recs[c.key]||{};
+    return `<tr><td>${i+1}</td><td class="n">p.${c.a}〜${c.b}</td><td>${fmtD(c.date)}</td><td>${r.startOn?fmtD(r.startOn):''}</td><td class="n">${r.sec&&r.done?mins(r.sec)+(r.sec<=GOAL?' ✔':''):''}</td><td>${r.rate?`<b class="r${r.rate}">${R[r.rate][0]}</b>`:''}${r.reviewed?' 復習済':''}</td><td>${esc(r.miss)}</td></tr>`}).join('')}</tbody></table>`;
+}
+function ask(msg){return new Promise(res=>{$('dlgMsg').textContent=msg;$('dlg').classList.add('on');
+  const fin=v=>{$('dlg').classList.remove('on');$('dlgYes').onclick=$('dlgNo').onclick=null;res(v)};$('dlgYes').onclick=()=>fin(true);$('dlgNo').onclick=()=>fin(false)})}
+function save(){
+  clearTimeout(saveT);$('saveSt').textContent='保存中…';
+  saveT=setTimeout(async()=>{
+    try{localStorage.setItem('eigo1b',JSON.stringify(S))}catch(e){}
+    if(docRef){try{await docRef.set(JSON.parse(JSON.stringify(S)));$('saveSt').textContent='保存しました'}catch(e){$('saveSt').textContent='この端末にだけ保存しました（共有の保存に失敗）'}}
+    else $('saveSt').textContent='この端末に保存しました';
+  },300);
+}
+function curRec(){const c=chunks()[cur];return [c,S.recs[c.key]||(S.recs[c.key]={})]}
+function stop(r){if(r.runAt){r.sec=secOf(r);r.runAt=null}}
+
+$('grid').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;cur=+b.dataset.i;render();$('today').scrollIntoView({behavior:'smooth',block:'start'})};
+$('prev').onclick=()=>{cur--;render()};$('next').onclick=()=>{cur++;render()};
+$('wGo').onclick=()=>{const [,r]=curRec();
+  if(r.runAt)stop(r);else{for(const k in S.recs)stop(S.recs[k]);r.runAt=Date.now();if(!r.startOn)r.startOn=todayIso}
+  save();render()};
+$('wReset').onclick=async()=>{if(!await ask('時間を 0 にもどしますか？'))return;const [,r]=curRec();r.sec=0;r.runAt=null;save();render()};
+$('rates').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const [,r]=curRec();r.rate=+b.dataset.r;
+  document.querySelectorAll('#rates .rate').forEach(x=>x.setAttribute('aria-pressed',x===b));if(r.done){save();render()}};
+$('done').onclick=()=>{const [,r]=curRec();stop(r);r.miss=$('fMiss').value.slice(0,1000);
+  if(!r.done){r.done=true;r.doneOn=todayIso;if(!r.startOn)r.startOn=todayIso}
+  save();const C=chunks();if(cur<C.length-1&&C[cur+1].date<=todayIso&&!S.recs[C[cur+1].key]?.done)cur++;render()};
+$('undo').onclick=async()=>{if(!await ask('この回の「完了」を取り消しますか？時間とメモは残ります。'))return;const [,r]=curRec();r.done=false;save();render()};
+$('rev').onclick=e=>{const b=e.target.closest('[data-rv]');if(!b)return;S.recs[b.dataset.rv].reviewed=todayIso;save();render()};
+
+function load(v){if(v&&v.recs)S=v;for(let p=FROM;p<DONE_BEFORE;p+=PER){const k='p'+p;if(!S.recs[k])S.recs[k]={done:true,pre:true}}}
+function pick(){const C=chunks();let i=C.findIndex(c=>S.recs[c.key]?.runAt);if(i<0)i=C.findIndex(c=>!S.recs[c.key]?.done);cur=i<0?C.length-1:i}
+try{load(JSON.parse(localStorage.getItem('eigo1b')))}catch(e){}
+load(S);pick();render();
+
+$('conn').textContent='記録はこの端末に保存されます';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
