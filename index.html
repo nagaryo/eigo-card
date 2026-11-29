@@ -90,6 +90,7 @@ td.n{text-align:right;white-space:nowrap}
 .goal{font-size:14px;color:var(--sub);margin-top:4px}.goal.ok{color:#1f8a4c;font-weight:700}.goal.ng{color:var(--shu);font-weight:700}
 .wbtns{display:flex;gap:8px}.wbtns .btn{min-width:100px}
 .cell .tm{position:absolute;top:1px;right:3px;font-size:10px;font-weight:700;color:#1f8a4c}.cell .tm.ng{color:var(--shu)}
+.setup{min-height:100vh}.sform{color:var(--ink);max-width:560px}
 .status{font-size:13px;color:var(--sub)}
 .dlg{position:fixed;inset:0;background:rgba(10,15,30,.5);display:none;place-items:center;padding:16px;z-index:9}
 .dlg.on{display:grid}.dlg .panel{max-width:420px;width:100%;margin:0}
@@ -100,9 +101,25 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<section class="band hero setup" id="setup" hidden><div class="wrap">
+  <h1>学習カードをつくる</h1>
+  <p class="sub">はじめに、始めた日とページを入れよう。あとは自動で毎日の予定ができます。</p>
+  <form class="panel sform" id="sForm">
+    <label for="sStart">始めた日（1日目）</label>
+    <input id="sStart" type="date" required>
+    <div class="row">
+      <div><label for="sFrom">最初のページ</label><input id="sFrom" type="number" inputmode="numeric" min="1" value="1" required></div>
+      <div><label for="sTo">最後のページ</label><input id="sTo" type="number" inputmode="numeric" min="1" placeholder="例：120" required></div>
+      <div><label for="sPer">1日のページ数</label><input id="sPer" type="number" inputmode="numeric" min="1" value="5" required></div>
+    </div>
+    <p class="muted" id="sPrev"></p>
+    <button class="btn shu" type="submit" style="width:100%;margin-top:8px">この内容ではじめる</button>
+  </form>
+</div></section>
+<div id="app" hidden>
 <section class="band hero"><div class="wrap">
-  <h1>中1英語 学習カード</h1>
-  <p class="sub">新中学問題集 英語 中1 演習編 ・ 1日5ページ ・ 30分が目標</p>
+  <h1 id="hTitle">学習カード</h1>
+  <p class="sub" id="hSub"></p>
   <div class="card">
     <div class="stats" id="stats"></div>
     <div class="grid" id="grid"></div>
@@ -143,8 +160,15 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     </details>
   </div>
 
+  <div class="panel">
+    <details><summary>最初の設定からやり直す</summary>
+      <p class="muted">始めた日やページをまちがえたときに使います。記録をすべて消して、最初の画面にもどります。消した記録はもとにもどせません。</p>
+      <button class="btn ghost" id="newBook" style="border-color:var(--shu);color:var(--shu)">記録を消してやり直す</button>
+    </details>
+  </div>
   <p class="status" id="conn"></p>
 </div></section>
+</div>
 
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="panel"><p id="dlgMsg"></p><div class="row"><button class="btn ghost" id="dlgNo">やめる</button><button class="btn shu" id="dlgYes">OK</button></div></div></div>
 
@@ -152,15 +176,15 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 {
 const R={4:['◎','完ぺき'],3:['○','だいたいOK'],2:['△','あやしい'],1:['×','わからない']};
 const WD=['日','月','火','水','木','金','土'];
-const START='2026-11-25',DONE_BEFORE=21,FROM=1,TO=120,PER=5,GOAL=30*60;
+const GOAL=30*60,KEY='study-card:'+location.pathname.replace(/index\.html$/,'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const todayIso=iso(new Date());
-let S={recs:{}};let cur=0,docRef=null,saveT=null,tick=null;
+let S={book:null,recs:{}};let cur=0,docRef=null,saveT=null,tick=null;
 
-function chunks(){const out=[];const d=new Date(START+'T00:00:00');
-  for(let p=FROM;p<=TO;p+=PER){out.push({key:'p'+p,a:p,b:Math.min(p+PER-1,TO),date:iso(d)});d.setDate(d.getDate()+1)}return out}
+function chunks(B=S.book){const out=[];if(!B)return out;const d=new Date(B.start+'T00:00:00');
+  for(let p=B.from;p<=B.to;p+=B.per){out.push({key:'p'+p,a:p,b:Math.min(p+B.per-1,B.to),date:iso(d)});d.setDate(d.getDate()+1)}return out}
 const fmtD=s=>{const d=new Date(s+'T00:00:00');return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
 const secOf=r=>(r.sec||0)+(r.runAt?Math.max(0,Math.floor((Date.now()-r.runAt)/1000)):0);
 const mmss=t=>{const m=Math.floor(t/60),s=t%60;return m>=60?`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`};
@@ -170,7 +194,7 @@ function render(){
   const C=chunks();cur=Math.max(0,Math.min(cur,C.length-1));
   const done=C.filter(c=>S.recs[c.key]?.done);
   const planned=C.filter(c=>c.date<=todayIso).length;const diff=done.length-planned;
-  const pagesDone=done.reduce((s,c)=>s+c.b-c.a+1,0),pagesAll=TO-FROM+1;
+  const pagesDone=done.reduce((s,c)=>s+c.b-c.a+1,0),pagesAll=S.book.to-S.book.from+1;
   const timed=done.filter(c=>S.recs[c.key].sec);const in30=timed.filter(c=>S.recs[c.key].sec<=GOAL).length;
   const avg=timed.length?Math.round(timed.reduce((s,c)=>s+S.recs[c.key].sec,0)/timed.length):0;
   $('stats').innerHTML=`<div><div class="big">${Math.round(pagesDone/pagesAll*100)}%</div><small>${pagesDone} / ${pagesAll}ページ</small></div>
@@ -215,7 +239,7 @@ function ask(msg){return new Promise(res=>{$('dlgMsg').textContent=msg;$('dlg').
 function save(){
   clearTimeout(saveT);$('saveSt').textContent='保存中…';
   saveT=setTimeout(async()=>{
-    try{localStorage.setItem('eigo1b',JSON.stringify(S))}catch(e){}
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
     if(docRef){try{await docRef.set(JSON.parse(JSON.stringify(S)));$('saveSt').textContent='保存しました'}catch(e){$('saveSt').textContent='この端末にだけ保存しました（共有の保存に失敗）'}}
     else $('saveSt').textContent='この端末に保存しました';
   },300);
@@ -237,10 +261,25 @@ $('done').onclick=()=>{const [,r]=curRec();stop(r);r.miss=$('fMiss').value.slice
 $('undo').onclick=async()=>{if(!await ask('この回の「完了」を取り消しますか？時間とメモは残ります。'))return;const [,r]=curRec();r.done=false;save();render()};
 $('rev').onclick=e=>{const b=e.target.closest('[data-rv]');if(!b)return;S.recs[b.dataset.rv].reviewed=todayIso;save();render()};
 
-function load(v){if(v&&v.recs)S=v;for(let p=FROM;p<DONE_BEFORE;p+=PER){const k='p'+p;if(!S.recs[k])S.recs[k]={done:true,pre:true}}}
+function load(v){if(v&&v.recs&&v.book)S=v}
 function pick(){const C=chunks();let i=C.findIndex(c=>S.recs[c.key]?.runAt);if(i<0)i=C.findIndex(c=>!S.recs[c.key]?.done);cur=i<0?C.length-1:i}
-try{load(JSON.parse(localStorage.getItem('eigo1b')))}catch(e){}
-load(S);pick();render();
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+function readForm(){const from=Math.max(1,+$('sFrom').value||1),to=Math.max(from,+$('sTo').value||from),per=Math.max(1,+$('sPer').value||1);
+  return {start:$('sStart').value,from,to,per}}
+function preview(){const B=readForm();if(!B.start||!$('sTo').value){$('sPrev').textContent='始めた日と最後のページを入れると、終わる予定日がわかります。';return}
+  const C=chunks(B);$('sPrev').textContent=`全${C.length}回 ・ ${fmtD(C[0].date)} 〜 ${fmtD(C[C.length-1].date)} に終わる予定`}
+function boot(){
+  const has=!!S.book;$('setup').hidden=has;$('app').hidden=!has;
+  if(!has){clearInterval(tick);$('sStart').value='';preview();return}
+    $('hSub').textContent=`p.${S.book.from}〜${S.book.to} ・ 1日${S.book.per}ページ ・ ${fmtD(S.book.start)}スタート ・ 30分が目標`;
+  pick();render();
+}
+$('sForm').oninput=preview;
+$('sForm').onsubmit=e=>{e.preventDefault();const B=readForm();if(!B.start){$('sStart').focus();return}if(!$('sTo').value){$('sTo').focus();return}
+  S={book:B,recs:{}};save();boot();scrollTo(0,0)};
+$('newBook').onclick=async()=>{if(!await ask('記録をすべて消して、最初の設定からやり直します。よろしいですか？'))return;
+  S={book:null,recs:{}};try{localStorage.removeItem(KEY)}catch(e){}boot();scrollTo(0,0)};
+boot();
 
 $('conn').textContent='記録はこの端末に保存されます';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

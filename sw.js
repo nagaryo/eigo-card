@@ -1,12 +1,14 @@
-// 更新したときは VERSION の数字を上げる
-const VERSION = 'eigo-card-v1';
+// 更新したときは VERSION の v の数字を上げる
+// 同じドメインに別のアプリを置いても混ざらないよう、置き場所ごとに名前を分ける
+const PREFIX = 'study-card:' + new URL(self.registration.scope).pathname + ':';
+const VERSION = PREFIX + 'v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
